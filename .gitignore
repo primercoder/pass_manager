@@ -10,3 +10,9 @@ passwords.db-shm
 .vscode/
 .idea/
 compile_commands.json
+
+# Android cross-build outputs
+build-android*/
+build-termux-*/
+.deps/
+dist/

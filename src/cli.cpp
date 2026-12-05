@@ -437,15 +437,17 @@ std::string CLI::readPassword(const std::string& prompt) {
 }
 
 bool CLI::copyToClipboard(const std::string& text) {
-    FILE* pipe = popen("xclip -selection clipboard 2>/dev/null", "w");
-    if (pipe) {
-        fwrite(text.c_str(), 1, text.size(), pipe);
-        int rc = pclose(pipe);
-        if (rc == 0) return true;
-    }
+    // Android/Termux has no X11 or Wayland clipboard; Termux provides
+    // termux-clipboard-set from the termux-api package.
+    const char* commands[] = {
+        "termux-clipboard-set 2>/dev/null",
+        "xclip -selection clipboard 2>/dev/null",
+        "wl-copy 2>/dev/null",
+    };
 
-    pipe = popen("wl-copy 2>/dev/null", "w");
-    if (pipe) {
+    for (const char* cmd : commands) {
+        FILE* pipe = popen(cmd, "w");
+        if (!pipe) continue;
         fwrite(text.c_str(), 1, text.size(), pipe);
         int rc = pclose(pipe);
         if (rc == 0) return true;
